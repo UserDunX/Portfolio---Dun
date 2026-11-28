@@ -364,7 +364,7 @@ async function kirim(){
   btn.disabled=true;btn.textContent="LAGI NGIRIM...";status.textContent="⏳ Lagi dianter sama nomor kedua Dun...";status.style.color="#aeeaff";
   const idAnonim="A-"+Math.floor(100+Math.random()*900);
   document.getElementById('idAnonim').textContent="ID Kamu: "+idAnonim;
-  const isiPesan=`📩 PESAN ANONIM BARU\n\nID: ${idAnonim}\nDari: ${nama}\nWaktu: ${new Date().toLocaleString('id-ID')}\n\nIsi:\n"${pesan}"\n\n---\nDikirim via Web Dun`;
+  const isiPesan=`const isiPesan=`🔥 WOOY DUN, ADA YANG KIRIM PESAN!\n\n👤 Dari: ${nama}\n💬 Katanya: "${pesan}"\n\nCek web lu gih!`;
   try{
     const res=await fetch('https://api.fonnte.com/send',{method:'POST',headers:{'Authorization':TOKEN_FONNTE,'Content-Type':'application/json'},body:JSON.stringify({target:NOMOR_UTAMA_DUN,message:isiPesan,countryCode:'62'})});
     const data=await res.json();
