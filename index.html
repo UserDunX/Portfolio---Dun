@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUN — Dunia Dun</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--gold:#d4af6a;--bg:#0a0a0b;--card:#141416;--line:#26262a;--muted:#9a9aa3}
+body{background:var(--bg);color:#fff;overflow-x:hidden;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 85% 5%,#d4af6a22,transparent 60%),radial-gradient(500px 400px at 5% 95%,#ffffff11,transparent 60%)}
+.particle{position:fixed;border-radius:50%;background:#d4af6a66;animation:naik linear infinite;z-index:-1;pointer-events:none}
+@keyframes naik{from{transform:translateY(100vh);opacity:0}10%{opacity:1}to{transform:translateY(-20vh);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px #d4af6a44}50%{box-shadow:0 0 25px #d4af6a88}}
+.shake{animation:shake .3s}.glow{animation:glow 2s infinite}
+.topbar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:rgba(10,10,11,.9);backdrop-filter:blur(12px);z-index:50;border-bottom:1px solid var(--line)}
+.topbar b{letter-spacing:3px;font-weight:900;font-size:15px}.topbar b span{color:var(--gold)}
+.menu-btn{font-size:24px;background:none;border:none;color:#fff;cursor:pointer}
+#menu{position:fixed;top:0;left:-270px;width:260px;height:100%;background:#111113;padding:70px 18px;transition:.35s;z-index:60;border-right:1px solid var(--line);overflow-y:auto;padding-bottom:100px}
+#menu.open{left:0}
+#menu a{display:block;color:#eee;text-decoration:none;padding:12px 14px;border-radius:14px;margin:5px 0;background:#1a1a1d;border:1px solid transparent;transition:.2s}
+#menu a:hover{background:#222;border-color:var(--gold);transform:translateX(4px)}
+#menu a small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.menu-sep{font-size:11px;letter-spacing:2px;color:var(--gold);margin:18px 0 8px;padding-left:4px}
+.menu-mini{background:#1a1a1d;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.menu-mini .xp-bar{height:6px;background:#222;border-radius:99px;overflow:hidden;margin-top:6px}.menu-mini .xp-fill{height:100%;background:linear-gradient(90deg,#e8c97a,#b8934a);border-radius:99px;transition:.5s}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:55}
+.page{display:none;min-height:100vh;padding:88px 20px 90px;max-width:480px;margin:auto;text-align:center}
+.page.active{display:block;animation:muncul .45s ease}
+@keyframes muncul{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.welcome h2{color:var(--gold);letter-spacing:4px;font-size:12px;margin-top:28px}
+.welcome h1{font-size:56px;line-height:1.05;margin:12px 0;font-weight:900}
+.welcome h1 span{color:var(--gold)}
+#typing{color:#fff;min-height:22px;font-size:15px;margin-top:8px}
+.welcome img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 6px #d4af6a22,0 20px 40px #000;margin:26px 0;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pfoto{width:170px;height:170px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 0 6px #d4af6a22;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;text-align:left;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:#d4af6a66;box-shadow:0 12px 30px #00000066}
+.card h3{color:var(--gold);font-size:12px;letter-spacing:1.5px;margin-bottom:10px}
+.card p{font-size:14px;line-height:1.9;color:#e8e8ea}
+.card b{color:#fff;width:110px;display:inline-block}
+.btn{display:block;background:#fff;color:#000;text-decoration:none;padding:14px;border-radius:16px;font-weight:800;margin:10px 0;border:none;cursor:pointer;transition:.2s;font-size:15px;width:100%}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 25px #ffffff22}
+.btn-gold{background:linear-gradient(135deg,#e8c97a,#b8934a);color:#000}
+.btn2{background:transparent;border:1px solid var(--line);color:#fff}
+.btn2:hover{border-color:var(--gold)}
+input,textarea{width:100%;background:#0f0f11;border:1px solid var(--line);color:#fff;padding:13px;border-radius:14px;margin:6px 0;outline:none;font-size:14px}
+input:focus,textarea:focus{border-color:var(--gold)}
+#musicBtn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:1px solid #fff;background:#111;color:#fff;font-size:22px;cursor:pointer;z-index:70}
+#musicBtn.off{opacity:.5}
+#soundBtn{position:fixed;left:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#111;color:#fff;font-size:20px;cursor:pointer;z-index:70}
+.badge{display:inline-block;background:#1c1c1e;border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:12px;color:var(--muted);margin:3px}
+.mood-btn{font-size:28px;background:#1a1a1d;border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:.2s;width:23%}
+.mood-btn:hover,.mood-btn.active{border-color:var(--gold);transform:scale(1.08);background:#222}
+.suit-btn{font-size:36px;background:#1a1a1d;border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;width:31%;transition:.2s}
+.suit-btn:hover{border-color:var(--gold);transform:translateY(-3px)}
+.quote{font-size:17px;line-height:1.6;font-style:italic}
+.pill{font-size:11px;letter-spacing:1px;color:var(--gold)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;display:none}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.mem-card{aspect-ratio:1;background:#1a1a1d;border:1px solid var(--line);border-radius:14px;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mem-card.flip{background:#2a2a2e;border-color:var(--gold)}
+.mem-card.done{background:#1a2a1a;border-color:#2ecc71;opacity:.7}
+.reaction-box{height:170px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;cursor:pointer;margin:14px 0;text-align:center;padding:10px}
+.emoji-opt{background:#1a1a1d;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;margin:6px 0;transition:.2s;text-align:left}
+.emoji-opt:hover{border-color:var(--gold);transform:translateX(4px)}
+.lb-row{display:flex;align-items:center;gap:10px;background:#1a1a1d;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0}
+.lb-row.top1{border-color:var(--gold);background:#241f12}
+.lb-rank{font-size:20px;width:32px;text-align:center}
+.lb-name{flex:1;text-align:left;font-weight:700;font-size:14px}
+.lb-name small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.lb-score{font-weight:900;color:var(--gold);font-size:14px}
+.lb-filter{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.lb-filter button{background:#1a1a1d;border:1px solid var(--line);color:#fff;padding:8px 11px;border-radius:999px;font-size:12px;cursor:pointer}
+.lb-filter button.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:800}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}
+.podium div{text-align:center;border-radius:14px 14px 0 0;padding:10px 8px;background:#1a1a1d;border:1px solid var(--line);flex:1}
+.podium .p1{background:linear-gradient(180deg,#2a2210,#1a1a1d);border-color:var(--gold);order:2;height:110px}
+.podium .p2{order:1;height:80px}.podium .p3{order:3;height:65px}
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ach{background:#1a1a1d;border:1px solid var(--line);border-radius:14px;padding:10px 4px;font-size:22px;text-align:center}
+.ach.unlocked{border-color:var(--gold);background:#241f12}
+.ach small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.math-box{font-size:36px;font-weight:900;text-align:center;margin:12px 0}
+.timer-bar{height:8px;background:#222;border-radius:99px;overflow:hidden;margin:8px 0}
+.timer-fill{height:100%;background:#ff4444;transition:.1s linear}
+</style>
+</head>
+<body><div class="bg"></div><canvas id="confetti"></canvas>
+
+<div class="topbar"><button class="menu-btn" onclick="toggleMenu()">☰</button><b>DUN<span>.EXE</span></b><span id="jamTop" style="font-size:12px;color:var(--muted)">--:--</span></div>
+
+<!-- MENU GARIS TIGA - GAME NGUMPET DI SINI DOANG -->
+<div id="menu">
+  <h3 style="color:var(--gold);letter-spacing:2px">MENU DUN</h3><br>
+  <p class="menu-sep" style="margin-top:0">✦ UTAMA</p>
+  <a href="#" onclick="pindah('welcome')">🏠 Beranda<small>Welcome & intro</small></a>
+  <a href="#" onclick="pindah('portfolio')">👤 Portfolio<small>Tentang Dun</small></a>
+  <a href="#" onclick="pindah('pesan')">💬 Pesan Anonim<small>Kirim rahasia ke Dun</small></a>
+  <a href="#" onclick="pindah('mood')">😶 Mood Check<small>Lagi ngerasa apa?</small></a>
+  <a href="#" onclick="pindah('quote')">💡 Quote Harian<small>100 quotes random</small></a>
+  <p class="menu-sep">🎮 MAIN & GAME</p>
+  <div class="menu-mini">
+    <p style="font-size:12px;display:flex;justify-content:space-between"><span id="levelLabel">LV 1 • Newbie</span><span id="xpLabel">0 XP</span></p>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:6px">🔥 Streak: <b id="streakMenu" style="color:#fff">1 hari</b> • <span id="xpMenu">0</span> XP</p>
+  </div>
+  <a href="#" onclick="pindah('daily')">🎯 Daily Challenge<small>Misi harian, bonus XP</small></a>
+  <a href="#" onclick="pindah('ach')">🏅 Achievement<small>8 badge buat dikoleksi</small></a>
+  <a href="#" onclick="pindah('leaderboard')">🏆 Leaderboard<small>Siapa paling jago?</small></a>
+  <a href="#" onclick="pindah('game')">🎮 Tebak Angka<small>Game 1</small></a>
+  <a href="#" onclick="pindah('suit')">✂️ Suit vs Dun<small>Game 2</small></a>
+  <a href="#" onclick="pindah('emoji')">🎭 Tebak Emoji<small>Game 3</small></a>
+  <a href="#" onclick="pindah('memory')">🃏 Memory Match<small>Game 4</small></a>
+  <a href="#" onclick="pindah('reaction')">⚡ Reaction Test<small>Game 5</small></a>
+  <a href="#" onclick="pindah('math')">🧮 Math Rush<small>Game 6 • 30 detik</small></a>
+  <a href="#" onclick="pindah('kata')">🔤 Tebak Kata Acak<small>Game 7 • Susun kata</small></a>
+  <p style="font-size:12px;color:var(--muted);margin-top:18px">👁️ <span id="visitor">1,234</span> orang udah mampir</p>
+</div>
+<div id="overlay" onclick="toggleMenu()"></div>
+
+<!-- WELCOME - BERSIH -->
+<div id="welcome" class="page active welcome">
+  <h2 id="sapa">SELAMAT DATANG</h2>
+  <h1><span>Dun</span></h1>
+  <p id="typing"></p>
+  <!-- FOTO: file harus bernama foto.jpg, 1 folder sama index.html -->
+  <img src="foto.jpg" onerror="this.onerror=null;this.src='https://i.pravatar.cc/300?img=12';alert('Foto foto.jpg ga ketemu! Cek nama file & upload foto.jpg bareng index.html')">
+  <p style="margin-top:6px"><span class="badge">✨ Future Creator</span> <span class="badge">🤖 Bot WA</span> <span class="badge">💻 Ngoding</span></p>
+  <a class="btn btn-gold glow" href="#" onclick="masuk();return false">MASUK →</a>
+  <button class="btn btn2" onclick="pindah('pesan')">💬 KIRIM PESAN ANONIM</button>
+  <p style="font-size:12px;margin-top:14px;color:var(--muted)">Klik MASUK untuk lihat siapa Dun sebenarnya</p>
+  <p style="font-size:11px;color:var(--muted);margin-top:10px">🔊 Klik tombol ♪ di pojok kanan bawah buat nyalain musik</p>
+</div>
+
+<!-- PORTFOLIO - BERSIH -->
+<div id="portfolio" class="page">
+  <img class="pfoto" src="foto.jpg" onerror="this.onerror=null;this.src='https://i.pravatar.cc/300?img=12'">
+  <h1 style="font-size:36px">DUN</h1>
+  <p style="color:var(--gold);font-weight:700;letter-spacing:2px;font-size:12px">FUTURE CREATOR</p>
+  <div class="card"><h3>👤 TENTANG AKU</h3>
+    <p><b>Nama</b> : Dun</p>
+    <p><b>Tanggal Lahir</b> : 15 - 12 - 2011</p>
+    <p><b>Umur</b> : 14 Tahun</p>
+    <p><b>Status</b> : Pelajar</p>
+    <p><b>Kota</b> : Tasikmalaya, Indonesia</p>
+    <p><b>Hobi</b> : Menggambar</p>
+    <p><b>Motto</b> : Eat, Sleep, Code, Debug, Repeat.</p>
+  </div>
+  <div class="card"><h3>⚡ SKILL</h3><p>🤖 Bot WA — 90%<br>🎮 Game — 85%<br>💻 Ngoding Web — 70%</p></div>
+  <div class="card"><h3>💡 QUOTE PILIHAN</h3><p class="quote" id="quoteMini">"Jangan takut mulai dari nol, semua creator besar juga mulai dari situ."</p><p style="font-size:12px;color:var(--muted);margin-top:8px">— Dun</p></div>
+  <a class="btn" href="https://instagram.com/user.dunx">📸 INSTAGRAM</a>
+  <a class="btn btn2" href="https://tiktok.com/@userdunxx">🎵 TIKTOK</a>
+  <a class="btn" href="https://wa.me/6287728693446">💬 WHATSAPP</a>
+  <a class="btn btn2" href="#" onclick="pindah('welcome');return false">← BALIK KE WELCOME</a>
+</div>
+
+<div id="daily" class="page">
+  <h2 style="color:var(--gold)">🎯 DAILY CHALLENGE</h2>
+  <p style="color:var(--muted);margin:10px">Misi hari ini, selesein dapet bonus XP!</p>
+  <div class="card" style="text-align:center;border-color:var(--gold)">
+    <p class="pill" id="dailyDate">HARI INI</p>
+    <p style="font-size:22px;font-weight:900;text-align:center;margin:10px 0">Menang 3x di game apapun!</p>
+    <p style="text-align:center;color:var(--muted);font-size:13px">Menang 3 kali di game manapun hari ini.</p>
+    <p style="text-align:center;margin-top:10px">Progress: <b id="dailyProgress">0 / 3</b></p>
+    <div class="timer-bar"><div class="timer-fill" id="dailyBar" style="background:var(--gold);width:0%"></div></div>
+    <p id="dailyStatus" style="text-align:center;color:var(--gold);font-weight:800"></p>
+  </div>
+  <button class="btn btn-gold" onclick="klaimDaily()">🎁 KLAIM BONUS +50 XP</button>
+  <button class="btn btn2" onclick="pindah('game')">MAIN SEKARANG →</button>
+</div>
+
+<div id="ach" class="page">
+  <h2 style="color:var(--gold)">🏅 ACHIEVEMENT</h2>
+  <p style="color:var(--muted);margin:10px">Kumpulin semua badge! Udah ke-unlock: <b id="achCount" style="color:#fff">0 / 8</b></p>
+  <div class="card"><div class="ach-grid" id="achGrid"></div></div>
+  <a class="btn btn2" href="#" onclick="pindah('leaderboard')">LIHAT LEADERBOARD →</a>
+</div>
+
+<div id="game" class="page">
+  <h2 style="color:var(--gold)">🎮 TEBAK ANGKA</h2><p style="margin:10px;color:var(--muted)">Aku mikirin angka 1-100</p>
+  <div class="card" style="text-align:center"><p style="text-align:center;font-size:13px">Nama lu buat Leaderboard</p><input id="namaGame" placeholder="Nama samaran lu..." maxlength="15"></div>
+  <input id="tebak" type="number" placeholder="Tebak angka...">
+  <button class="btn btn-gold" onclick="tebakGame()">TEBAK!</button><p id="tebakMsg"></p>
+  <p style="font-size:12px;color:var(--muted)">Skor lu: <b id="skorTebak" style="color:#fff">0</b> | Menang Hari Ini: <b id="menangHariIni" style="color:#fff">0</b></p>
+  <a class="btn btn2" href="#" onclick="pindah('leaderboard')">🏆 LEADERBOARD →</a>
+</div>
+
+<div id="suit" class="page">
+  <h2 style="color:var(--gold)">✂️ SUIT VS DUN</h2>
+  <div class="card" style="text-align:center"><p style="font-size:40px" id="hasilSuit">🤔 VS 🤔</p><p id="textSuit" style="text-align:center;margin-top:8px">Pilih salah satu!</p><p style="text-align:center;font-size:12px;color:var(--muted)">Menang: <b id="menangSuit" style="color:#fff">0</b> | Kalah: <b id="kalahSuit" style="color:#fff">0</b> | Seri: <b id="seriSuit" style="color:#fff">0</b></p></div>
+  <div style="display:flex;gap:8px"><button class="suit-btn" onclick="suit('✊')">✊</button><button class="suit-btn" onclick="suit('✌️')">✌️</button><button class="suit-btn" onclick="suit('🖐️')">🖐️</button></div>
+  <button class="btn btn-gold" onclick="simpanSuit()">💾 SIMPAN KE LEADERBOARD</button>
+</div>
+
+<div id="emoji" class="page">
+  <h2 style="color:var(--gold)">🎭 TEBAK EMOJI</h2>
+  <div class="card" style="text-align:center"><p style="font-size:44px;text-align:center" id="emojiSoal">🍕🍔🍟</p><p style="text-align:center;font-size:12px;color:var(--muted)">Skor: <b id="skorEmoji" style="color:#fff">0</b></p><p id="emojiMsg" style="text-align:center;margin-top:6px">Pilih jawaban lu!</p></div>
+  <div id="emojiOpts"></div>
+  <button class="btn btn2" onclick="nextEmoji(true)">⏭️ LEWATI</button>
+</div>
+
+<div id="memory" class="page">
+  <h2 style="color:var(--gold)">🃏 MEMORY MATCH</h2>
+  <div class="card" style="text-align:center"><p style="text-align:center;font-size:13px">Langkah: <b id="langkahMem" style="color:#fff">0</b> | Pasangan: <b id="pasanganMem" style="color:#fff">0 / 6</b></p><p id="memMsg" style="text-align:center;color:var(--muted);font-size:13px">Klik kartu buat mulai!</p></div>
+  <div class="mem-grid" id="memGrid"></div>
+  <button class="btn btn-gold" onclick="resetMemory()">🔄 ACAK ULANG</button>
+</div>
+
+<div id="reaction" class="page">
+  <h2 style="color:var(--gold)">⚡ REACTION TEST</h2>
+  <div class="reaction-box" id="reactBox" onclick="klikReaction()" style="background:#ff4444">KLIK UNTUK MULAI</div>
+  <div class="card" style="text-align:center"><p style="text-align:center">Hasil: <b id="reactHasil">-</b></p><p style="text-align:center;font-size:12px;color:var(--muted)">Terbaik: <b id="reactBest">-</b></p><p id="reactRank" style="text-align:center;color:var(--gold);font-size:13px"></p></div>
+  <a class="btn btn2" href="#" onclick="pindah('math')">COBA MATH RUSH →</a>
+</div>
+
+<div id="math" class="page">
+  <h2 style="color:var(--gold)">🧮 MATH RUSH</h2>
+  <div class="card" style="text-align:center"><p style="text-align:center;font-size:12px;color:var(--muted)">WAKTU: <b id="mathTime" style="color:#ff5555">30</b> | Skor: <b id="mathScore" style="color:#fff">0</b></p><div class="timer-bar"><div class="timer-fill" id="mathBar" style="width:100%"></div></div><p class="math-box" id="mathSoal">Klik MULAI dulu!</p><p id="mathMsg" style="text-align:center;color:var(--muted);font-size:13px">Jawab cepet!</p></div>
+  <input id="mathJawab" type="number" placeholder="Jawaban lu..." onkeydown="if(event.key=='Enter')jawabMath()">
+  <button class="btn btn-gold" onclick="jawabMath()">JAWAB!</button>
+  <button class="btn btn2" id="btnMathMulai" onclick="mulaiMath()">▶️ MULAI MATH RUSH</button>
+</div>
+
+<div id="kata" class="page">
+  <h2 style="color:var(--gold)">🔤 TEBAK KATA ACAK</h2>
+  <div class="card" style="text-align:center"><p style="font-size:12px;color:var(--muted)">KATEGORI: <b id="kataKat" style="color:var(--gold)">Ngoding</b></p><p style="font-size:42px;letter-spacing:8px;font-weight:900;text-align:center;margin:12px 0" id="kataAcak">NGODIK</p><p style="text-align:center;font-size:12px;color:var(--muted)">Clue: <span id="kataClue">Buat website & bot</span></p><p style="text-align:center">Skor: <b id="skorKata" style="color:#fff">0</b> | Nyawa: <b id="nyawaKata" style="color:#ff5555">❤️❤️❤️</b></p><p id="kataMsg" style="text-align:center;margin-top:6px"></p></div>
+  <input id="inputKata" placeholder="Ketik jawaban..." onkeydown="if(event.key=='Enter')jawabKata()" style="text-transform:uppercase">
+  <button class="btn btn-gold" onclick="jawabKata()">CEK JAWABAN!</button>
+  <button class="btn btn2" onclick="nextKata()">⏭️ GANTI KATA</button>
+</div>
+
+<div id="leaderboard" class="page">
+  <h2 style="color:var(--gold)">🏆 LEADERBOARD</h2>
+  <div class="podium" id="podium"></div>
+  <div class="card" style="text-align:center"><p style="text-align:center;font-size:13px">Nama lu</p><input id="namaLeaderboard" placeholder="Nama samaran..." maxlength="15"></div>
+  <div class="lb-filter"><button onclick="filterLB('all',this)" class="active">🏆 Semua</button><button onclick="filterLB('Tebak Angka',this)">🎮 Angka</button><button onclick="filterLB('Suit',this)">✂️ Suit</button><button onclick="filterLB('Tebak Emoji',this)">🎭 Emoji</button><button onclick="filterLB('Memory',this)">🃏 Memory</button><button onclick="filterLB('Reaction',this)">⚡ Reaction</button><button onclick="filterLB('Math Rush',this)">🧮 Math</button><button onclick="filterLB('Tebak Kata',this)">🔤 Kata</button></div>
+  <div id="lbList"></div>
+  <p id="lbEmpty" style="color:var(--muted);font-size:13px;margin:16px 0">Belum ada skor. Main dulu gih!</p>
+  <button class="btn btn2" onclick="resetLeaderboard()">🗑️ HAPUS LEADERBOARD</button>
+</div>
+
+<div id="quote" class="page">
+  <h2 style="color:var(--gold)">💡 QUOTE HARIAN</h2>
+  <div class="card" style="text-align:center;padding:26px 18px"><p class="pill">DUN SAYS • <span id="quoteNo">1 / 100</span></p><p class="quote" id="quoteText" style="margin:14px 0">"Mulai aja dulu, sempurnain sambil jalan."</p><p style="font-size:12px;color:var(--muted)" id="quoteAuthor">— Dun</p></div>
+  <button class="btn btn-gold" onclick="gantiQuote()">🔄 QUOTE LAIN</button>
+  <button class="btn btn2" onclick="copyQuote()">📋 COPY QUOTE</button>
+</div>
+
+<div id="mood" class="page">
+  <h2 style="color:var(--gold)">😶 MOOD CHECK</h2>
+  <div style="display:flex;gap:8px"><button class="mood-btn" onclick="pilihMood('😄 Seneng','Wihh seneng terus ya!')">😄</button><button class="mood-btn" onclick="pilihMood('😔 Sedih','Sini cerita ke Dun, lewat Pesan Anonim juga boleh.')">😔</button><button class="mood-btn" onclick="pilihMood('😤 Kesel','Tarik napas... jangan dibales dulu.')">😤</button><button class="mood-btn" onclick="pilihMood('😴 Ngantuk','Sama, Dun juga. Tidur gih.')">😴</button></div>
+  <div class="card" style="text-align:center"><p id="moodHasil" style="text-align:center">Pilih mood lu 👆</p></div>
+  <a class="btn btn-gold" href="#" onclick="pindah('pesan')">CERITA KE DUN (ANONIM) →</a>
+</div>
+
+<div id="pesan" class="page">
+  <h2 style="color:var(--gold)">💬 PESAN ANONIM</h2>
+  <p style="margin:10px;color:var(--muted);font-size:13px">Kirim rahasia ke Dun.<br>Nomor kamu <b style="color:#fff">GA BAKAL KETAHUAN</b>. Yang ngirim nomor kedua Dun.</p>
+  <div class="card" style="text-align:left"><p style="font-size:13px;color:var(--muted)">Nama Samaran</p><input id="namaAnonim" placeholder="Contoh: Si Pemalu..." maxlength="20"><p style="font-size:13px;color:var(--muted);margin-top:8px">Pesan Kamu</p><textarea id="isiPesan" rows="5" placeholder="Tulis apa aja... curhat, kritik, gombal, bebas! Anonim 100%" maxlength="500"></textarea><button class="btn btn-gold" id="btnAnonim" onclick="kirim()">KIRIM PESAN ANONIM 🚀</button><p id="statusAnonim" style="font-size:13px;text-align:center;margin-top:8px;min-height:18px"></p><p id="idAnonim" style="font-size:12px;text-align:center;color:var(--gold)"></p></div>
+  <a class="btn btn2" href="#" onclick="pindah('portfolio');return false">← KE PORTFOLIO</a>
+</div>
+
+<!-- MUSIK: file harus bernama lagu.mp3, 1 folder sama index.html -->
+<audio id="lagu" loop preload="auto">
+  <source src="lagu.mp3" type="audio/mpeg">
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" onclick="toggleMusic()">♪</button>
+<button id="soundBtn" onclick="toggleSound()">🔊</button>
+
+<script>
+const TOKEN_FONNTE = "93ZoQPcGbXAa7rqrP65X";
+const NOMOR_UTAMA_DUN = "6287728693446";
+let soundOn=true;let audioCtx=null;
+function beep(freq=600,dur=0.15){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator();let g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(0.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function soundWin(){beep(600,0.12);setTimeout(()=>beep(800,0.15),100);setTimeout(()=>beep(1000,0.2),220)}
+function soundLose(){beep(300,0.2)}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)beep(600,0.1)}
+let xp=parseInt(localStorage.getItem('xpDun')||0);let totalMenang=parseInt(localStorage.getItem('menangDun')||0);
+let streak=parseInt(localStorage.getItem('streakDun')||1);let lastVisit=localStorage.getItem('lastVisitDun')||'';let today=new Date().toDateString();
+if(lastVisit&&lastVisit!==today){let diff=Math.floor((new Date(today)-new Date(lastVisit))/86400000);if(diff==1)streak++;else if(diff>1)streak=1;localStorage.setItem('streakDun',streak)}
+localStorage.setItem('lastVisitDun',today);
+function getLevel(x){if(x<100)return[1,'Newbie'];if(x<300)return[2,'Pemula'];if(x<600)return[3,'Pro'];if(x<1000)return[4,'Master'];if(x<2000)return[5,'LEGEND'];return[6,'MYTHIC 👑']}
+function addXP(n){xp+=n;localStorage.setItem('xpDun',xp);updateXPUI();checkAch()}
+function addMenang(){totalMenang++;localStorage.setItem('menangDun',totalMenang);updateDaily();checkAch()}
+function updateXPUI(){let [lv,nama]=getLevel(xp);let next=[100,300,600,1000,2000,999999][lv-1]||999999;let prev=[0,100,300,600,1000,2000][lv-1]||0;let pct=Math.min(100,((xp-prev)/(next-prev))*100);document.getElementById('levelLabel').textContent='LV '+lv+' • '+nama;document.getElementById('xpLabel').textContent=xp+' XP';document.getElementById('xpFill').style.width=pct+'%';document.getElementById('xpMenu').textContent=xp;document.getElementById('streakMenu').textContent=streak+' hari';document.getElementById('menangHariIni').textContent=parseInt(localStorage.getItem('menangHariIni_'+today)||0)}
+function updateDaily(){let target=3;let prog=parseInt(localStorage.getItem('menangHariIni_'+today)||0);let done=localStorage.getItem('dailyDone_'+today)=='1';document.getElementById('dailyProgress').textContent=prog+' / '+target;document.getElementById('dailyBar').style.width=Math.min(100,prog/target*100)+'%';document.getElementById('dailyStatus').textContent=done?'✅ UDAH SELESAI!':prog>=target?'🎉 TARGET SELESAI! Klik KLAIM!':'Belum selesai, main lagi!'}
+function klaimDaily(){let prog=parseInt(localStorage.getItem('menangHariIni_'+today)||0);if(prog<3)return alert('Belum selesai! Menang '+(3-prog)+'x lagi!');if(localStorage.getItem('dailyDone_'+today)=='1')return alert('Udah diklaim hari ini! Besok lagi ya!');localStorage.setItem('dailyDone_'+today,'1');addXP(50);soundWin();confetti();alert('🎉 +50 XP!');updateDaily()}
+function catatMenangHariIni(){let k='menangHariIni_'+today;let v=parseInt(localStorage.getItem(k)||0)+1;localStorage.setItem(k,v);updateDaily();updateXPUI()}
+let achList=[{id:'first',emoji:'🎉',nama:'First Win',desc:'Menang 1x'},{id:'w10',emoji:'🔥',nama:'Hot Streak',desc:'Menang 10x'},{id:'w50',emoji:'👑',nama:'LEGEND',desc:'Menang 50x'},{id:'xp500',emoji:'⭐',nama:'XP Hunter',desc:'500 XP'},{id:'streak3',emoji:'📅',nama:'Rajin',desc:'Streak 3 hari'},{id:'react',emoji:'⚡',nama:'Reflek Dewa',desc:'Reaction <250ms'},{id:'math',emoji:'🧮',nama:'Math Pro',desc:'Math Rush 10+'},{id:'kata',emoji:'🔤',nama:'Word Master',desc:'Tebak Kata 5x'}];
+function checkAch(){let unlocked=JSON.parse(localStorage.getItem('achDun')||'[]');let baru=false;function unlock(id){if(!unlocked.includes(id)){unlocked.push(id);baru=true}}
+if(totalMenang>=1)unlock('first');if(totalMenang>=10)unlock('w10');if(totalMenang>=50)unlock('w50');if(xp>=500)unlock('xp500');if(streak>=3)unlock('streak3');localStorage.setItem('achDun',JSON.stringify(unlocked));renderAch();if(baru)soundWin()}
+function unlockAch(id){let u=JSON.parse(localStorage.getItem('achDun')||'[]');if(!u.includes(id)){u.push(id);localStorage.setItem('achDun',JSON.stringify(u));renderAch();soundWin();confetti();alert('🏅 Achievement baru: '+achList.find(a=>a.id==id).nama)}}
+function renderAch(){let u=JSON.parse(localStorage.getItem('achDun')||'[]');document.getElementById('achCount').textContent=u.length+' / 8';document.getElementById('achGrid').innerHTML=achList.map(a=>`<div class="ach ${u.includes(a.id)?'unlocked':''}" style="${u.includes(a.id)?'':'opacity:.4'}">${a.emoji}<small>${a.nama}<br>${a.desc}</small></div>`).join('')}
+for(let i=0;i<18;i++){let s=document.createElement('div');s.className='particle';let size=Math.random()*4+2;s.style.width=size+'px';s.style.height=size+'px';s.style.left=Math.random()*100+'vw';s.style.animationDuration=(Math.random()*8+6)+'s';s.style.animationDelay=(Math.random()*6)+'s';document.body.appendChild(s)}
+function updateJam(){let d=new Date();let j=d.getHours();document.getElementById('jamTop').textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});let sapa=j<11?"SELAMAT PAGI":j<15?"SELAMAT SIANG":j<18?"SELAMAT SORE":"SELAMAT MALAM";document.getElementById('sapa').textContent=sapa+" • SELAMAT DATANG"}
+setInterval(updateJam,1000);updateJam();
+let teksTyping=["Siap masuk ke portfolio ku?","Mau kirim pesan anonim?","Kenalan dulu yuk.","Scroll, explore, have fun ✨"];let ti=0,ci=0,del=false;
+function typing(){let cur=teksTyping[ti];if(!del){ci++;document.getElementById('typing').textContent=cur.slice(0,ci);if(ci==cur.length){del=true;setTimeout(typing,1200);return}}else{ci--;document.getElementById('typing').textContent=cur.slice(0,ci);if(ci==0){del=false;ti=(ti+1)%teksTyping.length}}setTimeout(typing,del?30:60)}typing();
+let v=parseInt(localStorage.getItem('visitDun')||1234)+1;localStorage.setItem('visitDun',v);document.getElementById('visitor').textContent=v.toLocaleString('id-ID');
+// MUSIK - HARUS KLIK TOMBOL DULU, BROWSER BLOKIR AUTOPLAY
+let lagu=document.getElementById('lagu'), main=false;
+lagu.addEventListener('error', ()=>{ alert('Lagu lagu.mp3 ga ketemu! Upload lagu.mp3 bareng index.html. Sementara pake lagu cadangan.') });
+function cobaMain(){ /* sengaja dikosongin biar ga autoplay, user harus klik ♪ */ }
+function toggleMusic(){
+  if(main){ lagu.pause(); main=false; document.getElementById('musicBtn').classList.add('off'); document.getElementById('musicBtn').innerText='🔇'; }
+  else{
+    lagu.play().then(()=>{ main=true; document.getElementById('musicBtn').classList.remove('off'); document.getElementById('musicBtn').innerText='♪'; })
+    .catch(()=>{ alert('Klik tombol ♪ lagi! Browser ngeblokir musik otomatis.'); });
+  }
+}
+function toggleMenu(){document.getElementById('menu').classList.toggle('open');document.getElementById('overlay').style.display=document.getElementById('menu').classList.contains('open')?'block':'none'}
+function pindah(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');toggleMenu();window.scrollTo(0,0);if(id=='memory')resetMemory();if(id=='emoji'&&!emojiLoaded)loadEmoji();if(id=='leaderboard')renderLB(currentFilter);if(id=='daily')updateDaily();if(id=='kata'&&!kataLoaded)loadKata()}
+function masuk(){pindah('portfolio')}
+let currentFilter='all';
+function getNama(){let n=document.getElementById('namaLeaderboard').value.trim()||document.getElementById('namaGame').value.trim()||localStorage.getItem('namaDun')||'';if(n){localStorage.setItem('namaDun',n);document.getElementById('namaLeaderboard').value=n;document.getElementById('namaGame').value=n}return n||'Anonim'}
+function getLB(){try{return JSON.parse(localStorage.getItem('leaderboardDun')||'[]')}catch(e){return[]}}
+function saveLB(arr){localStorage.setItem('leaderboardDun',JSON.stringify(arr.slice(0,50)))}
+function tambahSkor(game,score,detail){let nama=getNama();let arr=getLB();arr.push({nama,game,score,detail,tanggal:new Date().toLocaleDateString('id-ID')});arr.sort((a,b)=>{if(a.game=='Reaction'||a.game=='Memory')return a.score-b.score;return b.score-a.score});saveLB(arr);renderLB(currentFilter)}
+function filterLB(f,btn){currentFilter=f;document.querySelectorAll('.lb-filter button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderLB(f)}
+function renderLB(filter){let arr=getLB();let bots=[{nama:'Bocil Tasik',game:'Math Rush',score:18,detail:'Bot • 18 bener',tanggal:'Hari ini'},{nama:'Si Pemalu',game:'Reaction',score:210,detail:'Bot • 210 ms',tanggal:'Hari ini'},{nama:'Dun',game:'Tebak Angka',score:12,detail:'Owner • 12 bener',tanggal:'Hari ini'}];let gabung=[...arr,...bots.filter(b=>!arr.find(a=>a.nama==b.nama&&a.game==b.game))];if(filter&&filter!='all')gabung=gabung.filter(x=>x.game==filter);gabung.sort((a,b)=>{if(a.game=='Reaction'||a.game=='Memory')return a.score-b.score;return b.score-a.score});let list=document.getElementById('lbList');let empty=document.getElementById('lbEmpty');let podium=document.getElementById('podium');if(!gabung.length){list.innerHTML='';podium.innerHTML='';empty.style.display='block';return}empty.style.display='none';let top3=gabung.slice(0,3);podium.innerHTML=`<div class="p2">🥈<br><b>${top3[1]?top3[1].nama:'-'}</b><br><small>${top3[1]?top3[1].score:''}</small></div><div class="p1">👑<br><b>${top3[0].nama}</b><br><small>${top3[0].game} • ${top3[0].score}</small></div><div class="p3">🥉<br><b>${top3[2]?top3[2].nama:'-'}</b><br><small>${top3[2]?top3[2].score:''}</small></div>`;let medals=['👑','🥈','🥉'];list.innerHTML=gabung.slice(0,15).map((x,i)=>{let medal=medals[i]||('#'+(i+1));let scoreText=x.game=='Reaction'?x.score+' ms':x.game=='Memory'?x.score+' langkah':x.score+' poin';return `<div class="lb-row ${i==0?'top1':''}"><div class="lb-rank">${medal}</div><div class="lb-name">${x.nama}<small>${x.game} • ${x.detail||''} • ${x.tanggal}</small></div><div class="lb-score">${scoreText}</div></div>`}).join('')}
+function resetLeaderboard(){if(confirm('Hapus leaderboard di HP ini?')){localStorage.removeItem('leaderboardDun');renderLB(currentFilter)}}
+document.getElementById('namaLeaderboard').value=localStorage.getItem('namaDun')||'';document.getElementById('namaGame').value=localStorage.getItem('namaDun')||'';document.getElementById('namaLeaderboard').addEventListener('input',e=>{localStorage.setItem('namaDun',e.target.value);document.getElementById('namaGame').value=e.target.value});document.getElementById('namaGame').addEventListener('input',e=>{localStorage.setItem('namaDun',e.target.value);document.getElementById('namaLeaderboard').value=e.target.value});
+renderLB('all');updateXPUI();renderAch();checkAch();updateDaily();document.getElementById('dailyDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+let rahasia=Math.floor(Math.random()*100)+1;let skorT=parseInt(localStorage.getItem('skorTebak')||0);document.getElementById('skorTebak').textContent=skorT;
+function tebakGame(){let v=+document.getElementById('tebak').value;if(!v)return;if(v==rahasia){document.getElementById('tebakMsg').innerText='🎉 BENER! +10 XP!';skorT++;localStorage.setItem('skorTebak',skorT);document.getElementById('skorTebak').textContent=skorT;tambahSkor('Tebak Angka',skorT,'Total bener');addXP(10);addMenang();catatMenangHariIni();soundWin();confetti();rahasia=Math.floor(Math.random()*100)+1}else if(v<rahasia){document.getElementById('tebakMsg').innerText='Terlalu kecil! 👆';soundLose()}else{document.getElementById('tebakMsg').innerText='Terlalu besar! 👇';soundLose()}}
+let mSuit=0,kSuit=0,sSuit=0;
+function suit(pilih){let pil=['✊','✌️','🖐️'];let dun=pil[Math.floor(Math.random()*3)];document.getElementById('hasilSuit').textContent=pilih+" VS "+dun;let hasil="";if(pilih==dun){hasil="😐 SERI!";sSuit++;soundLose()}else if((pilih=='✊'&&dun=='✌️')||(pilih=='✌️'&&dun=='🖐️')||(pilih=='🖐️'&&dun=='✊')){hasil="🎉 LU MENANG! +10 XP!";mSuit++;addXP(10);addMenang();catatMenangHariIni();soundWin();confetti()}else{hasil="😭 DUN MENANG!";kSuit++;soundLose()}document.getElementById('textSuit').textContent=hasil;document.getElementById('menangSuit').textContent=mSuit;document.getElementById('kalahSuit').textContent=kSuit;document.getElementById('seriSuit').textContent=sSuit}
+function simpanSuit(){if(mSuit==0)return alert('Menang dulu gih!');tambahSkor('Suit',mSuit,mSuit+' menang');alert('Masuk Leaderboard!')}
+let emojiData=[{emoji:"🍕🍔🍟",jawab:"Makanan Cepat Saji",opsi:["Makanan Cepat Saji","Makanan Sehat","Makanan Pedas","Cemilan"]},{emoji:"🐶🐱🐰",jawab:"Hewan Peliharaan",opsi:["Hewan Peliharaan","Hewan Liar","Hewan Laut","Serangga"]},{emoji:"🌧️⚡🌪️",jawab:"Badai",opsi:["Badai","Cerah","Salju","Pelangi"]},{emoji:"🎸🎤🎶",jawab:"Konser Musik",opsi:["Konser Musik","Film","Drama","Podcast"]},{emoji:"🏖️🌊☀️",jawab:"Liburan Pantai",opsi:["Liburan Pantai","Liburan Gunung","Liburan Kota","Staycation"]},{emoji:"📚✏️🎒",jawab:"Sekolah",opsi:["Sekolah","Kantor","Rumah Sakit","Mall"]},{emoji:"⚽🏆🥅",jawab:"Sepak Bola",opsi:["Sepak Bola","Basket","Voli","Badminton"]},{emoji:"🍿🎬🎥",jawab:"Nonton Film",opsi:["Nonton Film","Baca Buku","Main Game","Tidur"]},{emoji:"💻⌨️🖱️",jawab:"Ngoding",opsi:["Ngoding","Ngegambar","Nulis","Desain"]},{emoji:"🎂🎉🎁",jawab:"Ulang Tahun",opsi:["Ulang Tahun","Pernikahan","Wisuda","Lebaran"]},{emoji:"🚀🌕⭐",jawab:"Luar Angkasa",opsi:["Luar Angkasa","Bawah Laut","Hutan","Gurun"]},{emoji:"🍜🔥😋",jawab:"Mie Pedas",opsi:["Mie Pedas","Soto Ayam","Bakso","Nasi Goreng"]},{emoji:"🎮🕹️👾",jawab:"Main Game",opsi:["Main Game","Olahraga","Belajar","Tidur"]},{emoji:"💤😴🛏️",jawab:"Tidur",opsi:["Tidur","Makan","Mandi","Jalan-jalan"]},{emoji:"❤️😍💌",jawab:"Jatuh Cinta",opsi:["Jatuh Cinta","Patah Hati","Marah","Bosen"]}];
+let emojiIdx=0,skorEmoji=0,emojiLoaded=false;
+function loadEmoji(){emojiLoaded=true;nextEmoji(false)}
+function nextEmoji(skip){if(skip)document.getElementById('emojiMsg').textContent='⏭️ Jawabannya: '+emojiData[emojiIdx].jawab;emojiIdx=Math.floor(Math.random()*emojiData.length);let soal=emojiData[emojiIdx];document.getElementById('emojiSoal').textContent=soal.emoji;if(!skip)document.getElementById('emojiMsg').textContent='Pilih jawaban lu!';let opts=[...soal.opsi].sort(()=>Math.random()-.5);document.getElementById('emojiOpts').innerHTML=opts.map(o=>`<div class="emoji-opt" onclick="jawabEmoji('${o}')">${o}</div>`).join('')}
+function jawabEmoji(pilih){let benar=emojiData[emojiIdx].jawab;if(pilih==benar){skorEmoji++;document.getElementById('skorEmoji').textContent=skorEmoji;document.getElementById('emojiMsg').textContent='🎉 BENER! +10 XP!';tambahSkor('Tebak Emoji',skorEmoji,'Total bener');addXP(10);addMenang();catatMenangHariIni();soundWin();confetti()}else{document.getElementById('emojiMsg').textContent='❌ Salah! Jawabannya: '+benar;soundLose()}setTimeout(()=>nextEmoji(false),900)}
+let memIcons=['🍕','🎮','🐱','🚀','🎸','💎'];let memCards=[],memFirst=null,memLock=false,memLangkah=0,memPasangan=0;
+function resetMemory(){let arr=[...memIcons,...memIcons].sort(()=>Math.random()-.5);memCards=arr;memFirst=null;memLock=false;memLangkah=0;memPasangan=0;document.getElementById('langkahMem').textContent=0;document.getElementById('pasanganMem').textContent='0 / 6';document.getElementById('memMsg').textContent='Klik kartu buat mulai!';document.getElementById('memGrid').innerHTML=arr.map((c,i)=>`<div class="mem-card" id="mem-${i}" onclick="flipMem(${i})">❓</div>`).join('')}
+function flipMem(i){if(memLock)return;let el=document.getElementById('mem-'+i);if(el.classList.contains('flip')||el.classList.contains('done'))return;el.classList.add('flip');el.textContent=memCards[i];beep(500,0.05);if(!memFirst){memFirst={i,el};return}memLangkah++;document.getElementById('langkahMem').textContent=memLangkah;if(memCards[memFirst.i]==memCards[i]){el.classList.add('done');memFirst.el.classList.add('done');memPasangan++;document.getElementById('pasanganMem').textContent=memPasangan+' / 6';document.getElementById('memMsg').textContent='🎉 Cocok!';memFirst=null;if(memPasangan==6){document.getElementById('memMsg').textContent='🏆 MENANG! '+memLangkah+' langkah! +20 XP!';tambahSkor('Memory',memLangkah,memLangkah+' langkah');addXP(20);addMenang();catatMenangHariIni();soundWin();confetti()}}else{memLock=true;document.getElementById('memMsg').textContent='❌ Belum cocok...';setTimeout(()=>{el.classList.remove('flip');el.textContent='❓';memFirst.el.classList.remove('flip');memFirst.el.textContent='❓';memFirst=null;memLock=false},700)}}
+let reactState='idle',reactStart=0,reactTimer=null,reactBest=parseInt(localStorage.getItem('reactBest')||9999);if(reactBest!=9999)document.getElementById('reactBest').textContent=reactBest+' ms';
+function klikReaction(){let box=document.getElementById('reactBox');if(reactState=='idle'){reactState='wait';box.style.background='#ffcc00';box.textContent='TUNGGU SAMPE IJO...';reactTimer=setTimeout(()=>{reactState='green';reactStart=Date.now();box.style.background='#22cc55';box.textContent='KLIK SEKARANG! ⚡'},Math.random()*3000+1500)}else if(reactState=='wait'){clearTimeout(reactTimer);reactState='idle';box.style.background='#ff4444';box.textContent='KECEPETAN! KLIK LAGI';document.getElementById('reactHasil').textContent='Kecepetan!'}else if(reactState=='green'){let ms=Date.now()-reactStart;document.getElementById('reactHasil').textContent=ms+' ms';if(ms<reactBest){reactBest=ms;localStorage.setItem('reactBest',ms);document.getElementById('reactBest').textContent=ms+' ms'}let rank=ms<200?'🔥 REFLEK PRO PLAYER!':ms<300?'⚡ Cepet banget!':ms<400?'👍 Lumayan!':'🐢 Coba lagi!';document.getElementById('reactRank').textContent=rank;box.style.background='#ff4444';box.textContent='KLIK BUAT MAIN LAGI';reactState='idle';tambahSkor('Reaction',ms,ms+' ms');addXP(10);addMenang();catatMenangHariIni();if(ms<250)unlockAch('react');if(ms<250)confetti();else soundWin()}}
+let mathScore=0,mathJawaban=0,mathSisa=30,mathTimer=null,mathJalan=false;
+function mulaiMath(){if(mathJalan)return;mathScore=0;mathSisa=30;mathJalan=true;document.getElementById('mathScore').textContent=0;document.getElementById('btnMathMulai').textContent='SEDANG MAIN...';buatSoalMath();mathTimer=setInterval(()=>{mathSisa--;document.getElementById('mathTime').textContent=mathSisa;document.getElementById('mathBar').style.width=(mathSisa/30*100)+'%';if(mathSisa<=0){clearInterval(mathTimer);mathJalan=false;document.getElementById('mathSoal').textContent='WAKTU HABIS! Skor: '+mathScore;document.getElementById('btnMathMulai').textContent='▶️ MAIN LAGI';if(mathScore>=10)unlockAch('math');if(mathScore>0){tambahSkor('Math Rush',mathScore,mathScore+' bener');addXP(mathScore);addMenang();catatMenangHariIni();soundWin();confetti()}else soundLose()}},1000)}
+function buatSoalMath(){let a=Math.floor(Math.random()*20)+1;let b=Math.floor(Math.random()*20)+1;let op=['+','-','x'][Math.floor(Math.random()*3)];let soal=a+' '+op+' '+b;mathJawaban=op=='+'?a+b:op=='-'?a-b:a*b;document.getElementById('mathSoal').textContent=soal+' = ?';document.getElementById('mathJawab').value='';document.getElementById('mathJawab').focus()}
+function jawabMath(){if(!mathJalan)return alert('Klik MULAI dulu!');let j=parseInt(document.getElementById('mathJawab').value);if(isNaN(j))return;if(j==mathJawaban){mathScore++;document.getElementById('mathScore').textContent=mathScore;document.getElementById('mathMsg').textContent='✅ Bener! Lanjut!';beep(700,0.08)}else{document.getElementById('mathMsg').textContent='❌ Salah! Jawabannya '+mathJawaban;soundLose()}buatSoalMath()}
+let kataData=[{kata:'NGODING',kat:'Ngoding',clue:'Buat website & bot'},{kata:'GAMBAR',kat:'Hobi',clue:'Hobi Dun'},{kata:'TASIKMALAYA',kat:'Kota',clue:'Kota Dun'},{kata:'SEBELAS',kat:'Angka',clue:'10 + 1'},{kata:'BOT',kat:'Teknologi',clue:'Yang bales chat otomatis'},{kata:'ANONIM',kat:'Fitur Web',clue:'Kirim pesan tanpa nama'},{kata:'KREATOR',kat:'Cita-cita',clue:'Bikin konten'},{kata:'SEPATU',kat:'Benda',clue:'Dipake di kaki'},{kata:'LAPTOP',kat:'Benda',clue:'Buat ngoding'},{kata:'CINTA',kat:'Perasaan',clue:'Deg-degan kalo ketemu dia'}];
+let kataIdx=0,skorKata=0,nyawaKata=3,kataLoaded=false;
+function loadKata(){kataLoaded=true;nextKata()}
+function acakKata(k){let arr=k.split('');for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}let hasil=arr.join('');return hasil==k?acakKata(k):hasil}
+function nextKata(){kataIdx=Math.floor(Math.random()*kataData.length);let d=kataData[kataIdx];document.getElementById('kataAcak').textContent=acakKata(d.kata);document.getElementById('kataKat').textContent=d.kat;document.getElementById('kataClue').textContent=d.clue;document.getElementById('kataMsg').textContent='';document.getElementById('inputKata').value=''}
+function jawabKata(){let j=document.getElementById('inputKata').value.trim().toUpperCase();if(!j)return;let benar=kataData[kataIdx].kata;if(j==benar){skorKata++;document.getElementById('skorKata').textContent=skorKata;document.getElementById('kataMsg').textContent='🎉 BENER! +10 XP!';tambahSkor('Tebak Kata',skorKata,'Total bener');addXP(10);addMenang();catatMenangHariIni();soundWin();confetti();if(skorKata>=5)unlockAch('kata');setTimeout(nextKata,800)}else{nyawaKata--;document.getElementById('nyawaKata').textContent='❤️'.repeat(Math.max(0,nyawaKata))||'💀';document.getElementById('kataMsg').textContent='❌ Salah! Nyawa sisa '+nyawaKata;soundLose();if(nyawaKata<=0){document.getElementById('kataMsg').textContent='💀 Nyawa habis! Jawabannya: '+benar;nyawaKata=3;skorKata=0;document.getElementById('skorKata').textContent=0;document.getElementById('nyawaKata').textContent='❤️❤️❤️';setTimeout(nextKata,1500)}}}
+let quotes=["Mulai aja dulu, sempurnain sambil jalan.","Jangan takut mulai dari nol, semua creator besar juga mulai dari situ.","Kalau capek, istirahat. Bukan berhenti.","Lu ga harus jadi sempurna buat mulai, tapi lu harus mulai buat jadi sempurna.","Anonim bukan berarti ga peduli, kadang justru paling peduli.","Hidup itu kayak ngoding, error itu wajar, yang penting jangan nyerah.","Jangan bandingin proses lu sama hasil orang lain.","Pelan bukan berarti ketinggalan.","Gagal sekali bukan berarti gagal selamanya.","Mimpi ga bakal tercapai kalau cuma dibayangin.","Konsisten 1% tiap hari lebih kuat dari semangat 100% sehari doang.","Jangan takut beda, yang beda itu yang diinget.","Capek itu tanda lu lagi berjuang, bukan tanda lu harus nyerah.","Orang sukses juga pernah mau nyerah, bedanya mereka ga jadi nyerah.","Fokus sama proses, hasil ngikutin.","Lu lebih kuat dari yang lu kira.","Jangan nunggu sempurna, nunggu mood, nunggu siap. Mulai aja.","Setiap master dulu pernah jadi pemula.","Kritik itu gratis, jangan dibayar pake sakit hati.","Lu ga perlu disukain semua orang, cukup disukain orang yang tepat.","Hari ini mungkin berat, tapi besok bisa lebih baik.","Jangan overthinking, lakuin aja.","Ide tanpa aksi cuma halu.","Kalau lu bisa mimpiin, lu bisa ngelakuin.","Jangan takut gagal, takutlah ga pernah nyoba.","Sukses itu bukan soal cepet, tapi soal ga berhenti.","Lu ga sendirian, banyak yang ngerasain hal yang sama.","Cerita ke orang yang tepat itu obat.","Jangan pendem sendiri, cerita itu bukan lemah.","Hidup lu, aturan lu.","Jangan biarin omongan orang ngatur hidup lu.","Bukti lebih keras dari janji.","Kerja diam-diam, hasil yang ngomong.","Umur 14 bukan halangan buat berkarya.","Kecil bukan berarti ga bisa besar.","Kreativitas ga ada batas umur.","Jangan remehin langkah kecil.","Satu langkah kecil hari ini, satu lompatan besar besok.","Fokus ke yang bisa lu kontrol.","Yang pergi biarin pergi, yang dateng sambut.","Jangan kejar yang ga mau dikejar.","Cintai diri lu dulu sebelum cinta orang lain.","Lu berharga, jangan lupa itu.","Ga apa-apa nangis, abis itu bangkit lagi.","Sedih itu wajar, jangan dipendem.","Bahagia itu pilihan, bukan kebetulan.","Senyum lu bisa nyelametin hari orang lain.","Jangan lupa makan, jangan lupa tidur.","Jaga kesehatan, mimpi butuh badan yang sehat.","Ngoding itu bukan soal pinter, tapi soal sabar.","Bug itu guru terbaik.","Error 404: Alasan buat nyerah ga ketemu.","Eat, Sleep, Code, Debug, Repeat.","Jangan debug hidup orang lain, debug hidup lu sendiri.","Kopi dulu, baru ngoding.","Ide bagus dateng pas lagi santai.","Jangan takut nanya, malu bertanya sesat di jalan.","Belajar itu seumur hidup.","Skill ga dateng dari nonton doang, tapi dari praktek.","Bikin 1 project jelek lebih baik dari 0 project sempurna.","Portofolio lu adalah bukti, bukan janji.","Jangan iri, jadikan inspirasi.","Kompetisi terbaik adalah kompetisi sama diri sendiri kemarin.","Lu hari ini harus lebih baik dari lu kemarin.","Jangan bandingin bab 1 lu sama bab 20 orang lain.","Semua orang punya waktunya masing-masing.","Sabar, proses ga bisa di-skip.","Percaya proses.","Jangan buru-buru, nikmatin prosesnya.","Hidup bukan balapan.","Lu ga telat, lu lagi di jalur lu sendiri.","Kalau jalannya buntu, belok, jangan balik.","Ada banyak jalan menuju sukses.","Gagal itu bukan akhir, itu belokan.","Setiap kegagalan ngajarin sesuatu.","Jangan takut salah, takutlah ga belajar dari salah.","Berani beda itu keren.","Jadi diri sendiri itu paling mahal.","Jangan jadi copy-paste orang lain.","Original itu lebih mahal dari viral.","Viral itu bonus, konsisten itu kunci.","Jangan kejar viral, kejar value.","Bikin karya yang lu sendiri bangga.","Kalau lu suka karya lu, orang lain bakal suka juga.","Jangan bikin buat orang lain, bikin buat diri lu dulu.","Passion + konsisten = ga bisa dihentiin.","Capek itu sementara, bangga itu selamanya.","Inget kenapa lu mulai.","Alasan lu mulai lebih kuat dari alasan lu berhenti.","Jangan nyerah di tengah jalan.","Tinggal dikit lagi, jangan berhenti sekarang.","Lu udah sejauh ini, sayang kalau berhenti.","Besok lu bakal bersyukur lu ga nyerah hari ini.","Satu hari lagi, satu langkah lagi.","Jangan dengerin yang bilang lu ga bisa.","Buktiin pake karya, bukan pake omongan.","Diemin aja yang nyinyir, karya lu yang jawab.","Haters itu tanda lu lagi naik.","Semakin tinggi, semakin kenceng anginnya.","Tetep rendah hati, tetep haus belajar.","Sukses ga bikin sombong, sukses bikin bersyukur.","Bersyukur itu bikin tenang.","Bersyukur sama yang udah ada, perjuangin yang belum ada.","Hari ini adalah hadiah, makanya disebut present.","Jangan sia-siain hari ini.","Waktu ga bisa diputer, pake sebaik-baiknya.","Jangan nunda yang bisa dilakuin sekarang.","Besok itu misteri, hari ini itu kesempatan.","Hidup sekali, jangan takut gagal.","Berani mencoba itu udah menang setengah.","Lu bisa, lu mampu, lu pantas sukses."];
+function gantiQuote(){let idx=Math.floor(Math.random()*quotes.length);document.getElementById('quoteText').textContent='"'+quotes[idx]+'"';document.getElementById('quoteAuthor').textContent='— Dun';document.getElementById('quoteNo').textContent=(idx+1)+' / 100';document.getElementById('quoteMini').textContent='"'+quotes[idx]+'"';beep(600,0.08)}
+function copyQuote(){let t=document.getElementById('quoteText').textContent;navigator.clipboard.writeText(t).then(()=>alert('Quote ke-copy!'))}
+function pilihMood(mood,balas){document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');document.getElementById('moodHasil').innerHTML='<b>'+mood+'</b><br><span style="color:var(--muted)">'+balas+'</span>';beep(600,0.1)}
+function confetti(){let c=document.getElementById('confetti');let ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;c.style.display='block';let parts=[];for(let i=0;i<90;i++){parts.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-0.5)*10,vy:Math.random()*-10-2,color:['#d4af6a','#fff','#00c6ff','#ff6b6b'][Math.floor(Math.random()*4)],size:Math.random()*6+3})}let frame=0;function anim(){ctx.clearRect(0,0,c.width,c.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)});frame++;if(frame<70)requestAnimationFrame(anim);else c.style.display='none'}anim()}
+async function kirim(){
+  const nama = document.getElementById('namaAnonim').value.trim() || "Anonim";
+  const pesan = document.getElementById('isiPesan').value.trim();
+  const btn = document.getElementById('btnAnonim');
+  const status = document.getElementById('statusAnonim');
+  if(!pesan){status.textContent="❌ Isi dulu pesannya!";status.style.color="#ff5555";return}
+  btn.disabled=true;btn.textContent="LAGI NGIRIM...";status.textContent="⏳ Lagi dianter sama nomor kedua Dun...";status.style.color="#aeeaff";
+  const idAnonim="A-"+Math.floor(100+Math.random()*900);
+  document.getElementById('idAnonim').textContent="ID Kamu: "+idAnonim;
+  const isiPesan=`📩 PESAN ANONIM BARU\n\nID: ${idAnonim}\nDari: ${nama}\nWaktu: ${new Date().toLocaleString('id-ID')}\n\nIsi:\n"${pesan}"\n\n---\nDikirim via Web Dun`;
+  try{
+    const res=await fetch('https://api.fonnte.com/send',{method:'POST',headers:{'Authorization':TOKEN_FONNTE,'Content-Type':'application/json'},body:JSON.stringify({target:NOMOR_UTAMA_DUN,message:isiPesan,countryCode:'62'})});
+    const data=await res.json();
+    if(data.status){status.textContent="✅ BERHASIL! Udah masuk ke WA Dun!";status.style.color="#00ff88";document.getElementById('isiPesan').value="";addXP(5);soundWin();confetti();}
+    else throw new Error(data.reason||"Gagal");
+  }catch(e){status.textContent="❌ Gagal: "+e.message;status.style.color="#ff5555"}
+  btn.disabled=false;btn.textContent="KIRIM PESAN ANONIM 🚀";
+}
+resetMemory();
+</script>
+</body></html>
